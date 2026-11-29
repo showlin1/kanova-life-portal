@@ -95,7 +95,7 @@ export default function HomePage() {
           <div className="container">
             <div className="hero-content">
               <div className="pill-badge">
-                <span>🛡️</span> {hero.badge || "Canadian Red Cross Training Partner"}
+                <span>🛡️</span> {(hero.badge || "Canadian Red Cross Training Partner").replace(/^🛡️\s*/, '')}
               </div>
               <h1 className="hero-title">
                 {hero.title || "WSIB Approved First Aid Training in Thunder Bay"}

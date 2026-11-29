@@ -150,10 +150,16 @@ class WixClient {
           return data.dataItems.map(item => {
             const d = item.data || {};
             const rawImg = d.image || d.imageUrl;
+            const isRecert = ((d.title || d.name || '').toLowerCase().includes('recert')) ||
+                             ((item.id || '').toLowerCase().includes('recert'));
+            const defaultPrereq = isRecert
+              ? 'Must hold a current, unexpired Canadian Red Cross certification on the date of training.'
+              : 'None.';
             return {
               id: item.id,
               _id: item.id,
               ...d,
+              prerequisites: d.prerequisites || defaultPrereq,
               image: d.image,
               imageUrl: this.resolveImageUrl(rawImg, '/images/course-1.jpg')
             };
@@ -1038,6 +1044,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "3-Year WSIB Recognized",
         badge: "Blended",
         isComingSoon: false,
+        prerequisites: "None.",
         description: "Comprehensive Canadian Red Cross Intermediate First Aid training combining self-paced online theory and hands-on skills."
       },
       {
@@ -1056,6 +1063,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "3-Year WSIB Recognized",
         badge: "Recertification",
         isComingSoon: false,
+        prerequisites: "Must hold a current, unexpired Canadian Red Cross Intermediate First Aid (or Standard First Aid) CPR/AED Level C certificate on the date of training.",
         description: "Canadian Red Cross Intermediate First Aid Recertification course for individuals renewing valid credentials."
       },
       {
@@ -1074,6 +1082,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "3-Year WSIB Recognized",
         badge: "2-Day In-Person",
         isComingSoon: false,
+        prerequisites: "None.",
         description: "Comprehensive two-day Canadian Red Cross certification covering first aid, CPR/AED protocols, and workplace emergency response."
       },
 
@@ -1094,6 +1103,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "3-Year WSIB Recognized",
         badge: "Blended",
         isComingSoon: false,
+        prerequisites: "None.",
         description: "Flexible basic first aid and CPR Level C training with online modules and an in-person practical skills session."
       },
       {
@@ -1112,6 +1122,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "3-Year WSIB Recognized",
         badge: "1-Day In-Person",
         isComingSoon: false,
+        prerequisites: "None.",
         description: "Practical one-day course covering essential life-saving first aid skills and CPR/AED for workplace compliance."
       },
 
@@ -1131,6 +1142,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "3-Year WSIB Recognized",
         badge: "Blended",
         isComingSoon: false,
+        prerequisites: "None.",
         description: "CPR and AED Level C covering adult, child, and infant resuscitation skills and choking relief protocols."
       },
       {
@@ -1148,6 +1160,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "3-Year WSIB Recognized",
         badge: "Recertification",
         isComingSoon: false,
+        prerequisites: "Must hold a current, unexpired Canadian Red Cross CPR/AED Level C certificate on the date of training.",
         description: "Renew your CPR/AED Level C certification with this practical refresher and skills verification session."
       },
 
@@ -1167,6 +1180,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         format: "Healthcare Professional",
         certification: "1-Year Certification",
         badge: "Coming Soon",
+        prerequisites: "None.",
         description: "High-performance resuscitation training designed for healthcare professionals, nurses, paramedics, and first responders."
       },
       {
@@ -1184,6 +1198,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         format: "Healthcare Professional",
         certification: "1-Year Recertification",
         badge: "Coming Soon",
+        prerequisites: "Must hold a current, unexpired Basic Life Support (BLS / CPR-HCP) certificate on the date of training.",
         description: "Annual BLS recertification course for practicing medical and healthcare professionals."
       },
 
@@ -1204,6 +1219,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "Transport Canada Approved",
         badge: "2-Day Maritime",
         isComingSoon: false,
+        prerequisites: "None.",
         description: "Transport Canada-approved first aid training for mariners, boat crews, and commercial fishing vessels."
       },
 
@@ -1223,6 +1239,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         format: "Qualitative Fit Test",
         certification: "CSA Standard Z94.4",
         badge: "Coming Soon",
+        prerequisites: "None.",
         description: "Qualitative fit testing using Bitrex or Saccharin to ensure a safe, hermetic seal for N95 particulate respirators."
       },
       {
@@ -1240,6 +1257,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         format: "Qualitative Fit Test",
         certification: "CSA Standard Z94.4",
         badge: "Coming Soon",
+        prerequisites: "None.",
         description: "Mandatory workplace safety fit test for half-face elastomeric respirators in industrial and healthcare settings."
       },
       {
@@ -1257,6 +1275,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         format: "Qualitative Fit Test",
         certification: "CSA Standard Z94.4",
         badge: "Coming Soon",
+        prerequisites: "None.",
         description: "Professional qualitative fit testing for full-facepiece respiratory protection equipment."
       },
 
@@ -1277,6 +1296,7 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         certification: "3-Year WSIB & Child Care Recognized",
         badge: "2-Day Child Care",
         isComingSoon: false,
+        prerequisites: "None.",
         description: "Specialized Canadian Red Cross first aid training designed for daycare educators, school staff, and childcare providers."
       }
     ];

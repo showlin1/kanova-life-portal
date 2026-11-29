@@ -12,7 +12,7 @@ export default function Footer() {
             Canadian Red Cross Training Partner based in Thunder Bay, ON. Certified First Aid, CPR/AED and BLS courses for workplaces and individuals.
           </p>
           <p style={{ fontSize: '0.9rem', color: '#cbd5e1' }}>
-            <strong>Location:</strong> 450 Dewe Avenue, Thunder Bay, ON P7A 2G7
+            <strong>Locations:</strong> Thunder Bay, Nipigon, Terrace Bay
           </p>
         </div>
 

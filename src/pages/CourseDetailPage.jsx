@@ -55,6 +55,20 @@ export default function CourseDetailPage() {
   const certification = course.certification || 'WSIB Recognized';
   const bookingCourseId = course.id || course.slug || 'c-ifa-blended';
 
+  const isRecertification = ((title || '').toLowerCase().includes('recert')) ||
+                            ((course.id || '').toLowerCase().includes('recert')) ||
+                            ((badge || '').toLowerCase().includes('recert'));
+
+  const rawPrereq = course.prerequisites || (
+    isRecertification
+      ? 'Must hold a current, unexpired Canadian Red Cross certification on the date of training.'
+      : 'None.'
+  );
+
+  const displayPrerequisites = rawPrereq.startsWith('Prerequisites:')
+    ? rawPrereq
+    : `Prerequisites: ${rawPrereq}`;
+
   const locationsList = (course.locations && typeof course.locations === 'string')
     ? course.locations.split(/[,;]/).map(s => s.trim()).filter(Boolean)
     : ['Thunder Bay', 'Nipigon', 'Terrace Bay'];
@@ -216,16 +230,14 @@ export default function CourseDetailPage() {
                   ))}
                 </ul>
 
-                {course.prerequisites && (
-                  <div style={{ marginTop: '28px', padding: '16px 20px', background: '#f8fafc', borderRadius: '12px', borderLeft: '4px solid var(--primary)' }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '6px' }}>
-                      📋 Prerequisites
-                    </h3>
-                    <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.5 }}>
-                      {course.prerequisites}
-                    </p>
-                  </div>
-                )}
+                <div style={{ marginTop: '28px', padding: '16px 20px', background: '#f8fafc', borderRadius: '12px', borderLeft: '4px solid var(--primary)' }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--secondary)', marginBottom: '6px' }}>
+                    📋 Prerequisites
+                  </h3>
+                  <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.5 }}>
+                    {displayPrerequisites}
+                  </p>
+                </div>
               </div>
 
               <div>
