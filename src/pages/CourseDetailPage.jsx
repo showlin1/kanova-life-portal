@@ -92,7 +92,7 @@ export default function CourseDetailPage() {
       if (lines.length > 0) {
         const defaultImgs = [
           'https://static.wixstatic.com/media/2c3d7b_82a57891a9bf4c1f938f772967e22bbc~mv2.jpg',
-          'https://static.wixstatic.com/media/2c3d7b_8f2f7652e1834fa7a5174bdcb9aec024~mv2.jpg',
+          '/images/wsib-compliant.jpg',
           'https://static.wixstatic.com/media/2c3d7b_da911de336714a9cb0e32d5b2cec49b3~mv2.jpg'
         ];
         return lines.map((l, i) => {
@@ -114,7 +114,7 @@ export default function CourseDetailPage() {
       {
         title: 'WSIB Regulation 1101 Compliant',
         desc: 'Meets mandatory Ontario workplace safety requirements for workplace first aid attendants in commercial and industrial settings.',
-        img: 'https://static.wixstatic.com/media/2c3d7b_8f2f7652e1834fa7a5174bdcb9aec024~mv2.jpg'
+        img: '/images/wsib-compliant.jpg'
       },
       {
         title: 'Valid For 3 Full Years',
