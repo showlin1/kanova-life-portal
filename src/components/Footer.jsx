@@ -23,7 +23,6 @@ export default function Footer() {
             <li><a href="/courses">All Courses</a></li>
             <li><a href="/locations">Training Locations</a></li>
             <li><a href="/blog">First Aid Blog</a></li>
-            <li><a href="/admin">Admin Portal</a></li>
           </ul>
         </div>
 
