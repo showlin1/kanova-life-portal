@@ -757,6 +757,87 @@ class WixClient {
     ];
   }
 
+  // --- FOOTER CMS ---
+  async getFooterContent() {
+    try {
+      const res = await this.fetchApi('/wix-data/v2/items/query', {
+        method: 'POST',
+        body: JSON.stringify({
+          dataCollectionId: 'Footer',
+          query: {
+            sort: [{ fieldName: 'order', order: 'ASC' }],
+            paging: { limit: 100 }
+          }
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.dataItems && data.dataItems.length > 0) {
+          const items = data.dataItems.map(item => ({ id: item.id, ...(item.data || {}) }));
+          const norm = (s) => (s || '').trim().toLowerCase().replace(/\s+/g, '_');
+          const bySection = (sec) => items.filter(i => norm(i.section) === sec);
+          const brandItem = bySection('brand')[0] || null;
+          const locationsItem = bySection('locations')[0] || null;
+          const qHeadingItem = bySection('heading_quick_links')[0] || null;
+          const cHeadingItem = bySection('heading_certifications')[0] || null;
+          const quickLinks = bySection('quick_link');
+          const certifications = bySection('certification');
+          const copyrightItem = bySection('copyright')[0] || null;
+
+          return {
+            brand: brandItem ? {
+              title: brandItem.title || 'Kanova Life',
+              description: brandItem.description || '',
+              imageUrl: this.resolveImageUrl(brandItem.image || brandItem.imageUrl, '/images/logo-light.png')
+            } : null,
+            locations: locationsItem ? {
+              title: locationsItem.title || 'Locations:',
+              description: locationsItem.description || ''
+            } : null,
+            quickLinksHeading: qHeadingItem ? (qHeadingItem.title || 'Quick Links') : 'Quick Links',
+            quickLinks,
+            certificationsHeading: cHeadingItem ? (cHeadingItem.title || 'Certifications') : 'Certifications',
+            certifications,
+            copyright: copyrightItem ? (copyrightItem.title || copyrightItem.description || '') : ''
+          };
+        }
+      }
+      return this.getDefaultFooterContent();
+    } catch (e) {
+      console.warn('Error fetching Footer from Wix CMS:', e);
+      return this.getDefaultFooterContent();
+    }
+  }
+
+  getDefaultFooterContent() {
+    return {
+      brand: {
+        title: 'Kanova Life',
+        description: 'Canadian Red Cross Training Partner based in Thunder Bay, ON. Certified First Aid, CPR/AED and BLS courses for workplaces and individuals.',
+        imageUrl: '/images/logo-light.png'
+      },
+      locations: {
+        title: 'Locations:',
+        description: 'Thunder Bay, Nipigon, Terrace Bay'
+      },
+      quickLinksHeading: 'Quick Links',
+      quickLinks: [
+        { id: 'ql-1', title: 'Home', linkUrl: '/', order: 1 },
+        { id: 'ql-2', title: 'All Courses', linkUrl: '/courses', order: 2 },
+        { id: 'ql-3', title: 'Training Locations', linkUrl: '/locations', order: 3 },
+        { id: 'ql-4', title: 'First Aid Blog', linkUrl: '/blog', order: 4 }
+      ],
+      certificationsHeading: 'Certifications',
+      certifications: [
+        { id: 'cert-1', title: 'Standard First Aid (WSIB)', linkUrl: '', order: 1 },
+        { id: 'cert-2', title: 'Emergency First Aid', linkUrl: '', order: 2 },
+        { id: 'cert-3', title: 'CPR/AED Level C', linkUrl: '', order: 3 },
+        { id: 'cert-4', title: 'Basic Life Support (BLS)', linkUrl: '', order: 4 }
+      ],
+      copyright: '© 2026 Kanova Life Safety & Training. Canadian Red Cross Training Partner.'
+    };
+  }
+
   // --- PAGE CONTENT CMS ---
   async getPageContent(pageKey = 'home') {
     try {

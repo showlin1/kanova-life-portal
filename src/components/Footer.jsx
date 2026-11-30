@@ -1,42 +1,85 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import wixClient from '../wixClient';
 
 export default function Footer() {
+  const [footer, setFooter] = useState(() => wixClient.getDefaultFooterContent());
+
+  useEffect(() => {
+    let isMounted = true;
+    wixClient.getFooterContent().then(data => {
+      if (isMounted && data) {
+        setFooter(data);
+      }
+    }).catch(() => {});
+    return () => { isMounted = false; };
+  }, []);
+
+  const brand = footer?.brand;
+  const locations = footer?.locations;
+  const quickLinks = Array.isArray(footer?.quickLinks) ? footer.quickLinks : [];
+  const certifications = Array.isArray(footer?.certifications) ? footer.certifications : [];
+
   return (
     <footer className="footer">
       <div className="container footer-grid">
         <div>
-          <a href="/" className="brand" style={{ marginBottom: '16px', display: 'inline-block' }}>
-            <img src="/images/logo-light.png" alt="Kanova Life" className="brand-logo footer-logo" />
-          </a>
-          <p style={{ maxWidth: '360px', lineHeight: 1.6, marginBottom: '16px' }}>
-            Canadian Red Cross Training Partner based in Thunder Bay, ON. Certified First Aid, CPR/AED and BLS courses for workplaces and individuals.
-          </p>
-          <p style={{ fontSize: '0.9rem', color: '#cbd5e1' }}>
-            <strong>Locations:</strong> Thunder Bay, Nipigon, Terrace Bay
-          </p>
+          {brand && (
+            <>
+              <a href="/" className="brand" style={{ marginBottom: '16px', display: 'inline-block' }}>
+                <img
+                  src={brand.imageUrl || '/images/logo-light.png'}
+                  alt={brand.title || 'Kanova Life'}
+                  className="brand-logo footer-logo"
+                />
+              </a>
+              {brand.description && (
+                <p style={{ maxWidth: '360px', lineHeight: 1.6, marginBottom: '16px' }}>
+                  {brand.description}
+                </p>
+              )}
+            </>
+          )}
+          {locations && (locations.title || locations.description) && (
+            <p style={{ fontSize: '0.9rem', color: '#cbd5e1' }}>
+              {locations.title && <strong>{locations.title}</strong>} {locations.description}
+            </p>
+          )}
         </div>
 
         <div>
-          <h4>Quick Links</h4>
+          <h4>{footer?.quickLinksHeading || 'Quick Links'}</h4>
           <ul className="footer-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/courses">All Courses</a></li>
-            <li><a href="/locations">Training Locations</a></li>
-            <li><a href="/blog">First Aid Blog</a></li>
+            {quickLinks.map((item, idx) => (
+              <li key={item.id || idx}>
+                <a href={item.linkUrl || '/'}>{item.title}</a>
+              </li>
+            ))}
           </ul>
         </div>
 
         <div>
-          <h4>Certifications</h4>
-          <p style={{ marginBottom: '8px' }}>Standard First Aid (WSIB)</p>
-          <p style={{ marginBottom: '8px' }}>Emergency First Aid</p>
-          <p style={{ marginBottom: '8px' }}>CPR/AED Level C</p>
-          <p>Basic Life Support (BLS)</p>
+          <h4>{footer?.certificationsHeading || 'Certifications'}</h4>
+          {certifications.map((item, idx) => (
+            <p
+              key={item.id || idx}
+              style={idx < certifications.length - 1 ? { marginBottom: '8px' } : undefined}
+            >
+              {item.linkUrl ? (
+                <a href={item.linkUrl} style={{ color: 'inherit', textDecoration: 'none' }}>
+                  {item.title}
+                </a>
+              ) : (
+                item.title
+              )}
+            </p>
+          ))}
         </div>
       </div>
-      <div className="container footer-bottom">
-        <p>© 2026 Kanova Life Safety & Training. Canadian Red Cross Training Partner.</p>
-      </div>
+      {footer?.copyright && (
+        <div className="container footer-bottom">
+          <p>{footer.copyright}</p>
+        </div>
+      )}
     </footer>
   );
 }
