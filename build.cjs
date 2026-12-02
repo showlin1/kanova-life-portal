@@ -40,7 +40,7 @@ if (fs.existsSync(indexHtmlPath)) {
   indexContent = indexContent.replace(/href="\.\/favicon/g, 'href="/favicon');
   fs.writeFileSync(indexHtmlPath, indexContent);
 
-  const routes = ['book', 'courses', 'course-detail', 'locations', 'blog', 'blog-detail', 'admin'];
+  const routes = ['book', 'courses', 'course-detail', 'locations', 'blog', 'blog-detail', 'admin', 'schedule-manager'];
   for (const r of routes) {
     fs.copyFileSync(indexHtmlPath, path.join(DIST_DIR, `${r}.html`));
     const subDir = path.join(DIST_DIR, r);

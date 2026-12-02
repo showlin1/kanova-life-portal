@@ -425,7 +425,9 @@ class WixClient {
       venue || city ? `Location: ${[venue, city].filter(Boolean).join(', ')}` : '',
       studentName ? `Student: ${studentName}` : ''
     ].filter(Boolean);
-    const noteText = noteParts.join(' | ');
+    const noteText = (checkoutDetails.customNote && String(checkoutDetails.customNote).trim())
+      ? String(checkoutDetails.customNote).trim()
+      : noteParts.join(' | ');
 
     let cartId = existingCartId;
 
@@ -1381,6 +1383,398 @@ Taking an in-person first aid and CPR course gives you the hands-on muscle memor
         description: "Specialized Canadian Red Cross first aid training designed for daycare educators, school staff, and childcare providers."
       }
     ];
+  }
+  getCourseCollectionId(courseOrId) {
+    if (!courseOrId) return null;
+    if (typeof courseOrId === 'object' && courseOrId.scheduleCollectionId) {
+      return courseOrId.scheduleCollectionId;
+    }
+    const map = {
+      'f2a37066-3b9d-4435-9e12-b7138fe9259f': 'Course_IFA_Blended',
+      'intermediate-first-aid-cpr-aed-level-c-blended': 'Course_IFA_Blended',
+      'c-ifa-blended': 'Course_IFA_Blended',
+      'c2': 'Course_IFA_Blended',
+      '029c8d61-cc0d-4749-81b9-05ca2e8655a9': 'Course_IFA_Recert',
+      'intermediate-first-aid-cpr-aed-level-c-recertification': 'Course_IFA_Recert',
+      'c-ifa-recert': 'Course_IFA_Recert',
+      'c1': 'Course_IFA_Recert',
+      '2d98266f-a8de-4bd7-952a-497d8b548ef2': 'Course_IFA_2Day',
+      'intermediate-first-aid-cpr-aed-level-c-2-day': 'Course_IFA_2Day',
+      'c-ifa-2day': 'Course_IFA_2Day',
+      'c3': 'Course_IFA_2Day',
+      '6b41f432-1b39-429e-ae6c-da5458ad7c3c': 'Course_BFA_Blended',
+      'basic-first-aid-cpr-aed-level-c-blended': 'Course_BFA_Blended',
+      'c-bfa-blended': 'Course_BFA_Blended',
+      'c5': 'Course_BFA_Blended',
+      '62648b60-1657-46a5-a621-3ab6b364a653': 'Course_BFA_1Day',
+      'basic-first-aid-cpr-aed-level-c-1-day': 'Course_BFA_1Day',
+      'c-bfa-1day': 'Course_BFA_1Day',
+      'c4': 'Course_BFA_1Day',
+      '45b703d3-76c3-4ca6-80e2-de1c28725b53': 'Course_CPR_Blended',
+      'cpr-aed-level-c-blended': 'Course_CPR_Blended',
+      'c-cpr-blended': 'Course_CPR_Blended',
+      '6913d816-9c99-448d-a431-e871a0642d7a': 'Course_CPR_Recert',
+      'cpr-aed-level-c-recertification': 'Course_CPR_Recert',
+      'c-cpr-recert': 'Course_CPR_Recert',
+      '44588915-1626-4eab-ab08-817edf878806': 'Course_BLS_HCP',
+      'basic-life-support-cpr-hcp': 'Course_BLS_HCP',
+      'c-bls-hcp': 'Course_BLS_HCP',
+      'd1524e38-add1-42f0-859e-56f8aa715cd8': 'Course_BLS_Recert',
+      'basic-life-support-cpr-hcp-recertification': 'Course_BLS_Recert',
+      'c-bls-recert': 'Course_BLS_Recert',
+      'd14ae4a9-8d12-49f0-a39f-f487dc2814c9': 'Course_Marine_2Day',
+      'marine-basic-first-aid-cpr-aed-level-c-2-day': 'Course_Marine_2Day',
+      'c-marine-2day': 'Course_Marine_2Day',
+      'c7': 'Course_Marine_2Day',
+      '1f36e1fd-18d0-45ab-a20b-ff94cc88a529': 'Course_Mask_N95',
+      'n95-mask-fit-testing-qualitative': 'Course_Mask_N95',
+      'c-mask-n95': 'Course_Mask_N95',
+      '5925cfc0-0226-4cd5-b695-94ebc15ac8bd': 'Course_Mask_HalfFace',
+      'half-face-respirator-fit-testing-qualitative': 'Course_Mask_HalfFace',
+      'c-mask-halfface': 'Course_Mask_HalfFace',
+      '22b41511-bc5a-4c82-8240-70b78a8ee684': 'Course_Mask_FullFace',
+      'full-face-respirator-fit-testing-qualitative': 'Course_Mask_FullFace',
+      'c-mask-fullface': 'Course_Mask_FullFace',
+      '3b3c2fd5-c621-4551-adce-b79e3d92915b': 'Course_ChildCare_2Day',
+      'standard-child-care-first-aid-cpr-aed-level-b-2-day': 'Course_ChildCare_2Day',
+      'c-childcare-2day': 'Course_ChildCare_2Day',
+      'c6': 'Course_ChildCare_2Day'
+    };
+    const keys = typeof courseOrId === 'string'
+      ? [courseOrId]
+      : [courseOrId._id, courseOrId.id, courseOrId.slug, courseOrId.aliasId];
+    for (const k of keys) {
+      if (k && map[String(k).toLowerCase().trim()]) {
+        return map[String(k).toLowerCase().trim()];
+      }
+    }
+    return null;
+  }
+
+  getMemberSession() {
+    try {
+      const token = sessionStorage.getItem('wix_member_token');
+      const exp = parseInt(sessionStorage.getItem('wix_member_exp') || '0', 10);
+      const email = sessionStorage.getItem('wix_member_email') || '';
+      if (token && exp > Date.now() + 60000 && email) {
+        return { token, email };
+      }
+    } catch {}
+    return null;
+  }
+
+  logoutMember() {
+    try {
+      sessionStorage.removeItem('wix_member_token');
+      sessionStorage.removeItem('wix_member_exp');
+      sessionStorage.removeItem('wix_member_email');
+    } catch {}
+  }
+
+  async loginMember(email, password) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const allowedAdmins = ['cms.scaleup@gmail.com', 'kamalak8898@gmail.com'];
+    if (!allowedAdmins.includes(cleanEmail)) {
+      throw new Error('Access denied: only authorized admin accounts can sign in.');
+    }
+    const loginRes = await this.fetchApi('/_api/iam/authentication/v2/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        login_id: { email: cleanEmail },
+        password
+      })
+    });
+    const loginData = await loginRes.json().catch(() => ({}));
+    if (!loginRes.ok || loginData.state !== 'SUCCESS' || !loginData.sessionToken) {
+      const msg = loginData?.message || loginData?.details?.applicationError?.description || 'Invalid email or password.';
+      throw new Error(msg);
+    }
+
+    const randomBytes = new Uint8Array(32);
+    crypto.getRandomValues(randomBytes);
+    const toBase64Url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const codeVerifier = toBase64Url(randomBytes);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codeVerifier));
+    const codeChallenge = toBase64Url(digest);
+    const state = toBase64Url(crypto.getRandomValues(new Uint8Array(16)));
+
+    const redirRes = await this.fetchApi('/_api/redirects-api/v1/redirect-session', {
+      method: 'POST',
+      body: JSON.stringify({
+        auth: {
+          authRequest: {
+            clientId: WIX_CONFIG.clientId,
+            codeChallenge,
+            codeChallengeMethod: 'S256',
+            responseMode: 'web_message',
+            responseType: 'code',
+            scope: 'offline_access',
+            state,
+            sessionToken: loginData.sessionToken
+          }
+        }
+      })
+    });
+    const redirData = await redirRes.json().catch(() => ({}));
+    const authUrl = redirData?.redirectSession?.fullUrl;
+    if (!redirRes.ok || !authUrl) {
+      throw new Error(redirData?.message || 'Failed to start member authorization session.');
+    }
+
+    const code = await new Promise((resolve, reject) => {
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('Member authorization timed out.'));
+      }, 15000);
+      const onMessage = (event) => {
+        const payload = event.data;
+        if (payload && payload.state === state && payload.code) {
+          cleanup();
+          resolve(payload.code);
+        } else if (payload && payload.state === state && payload.error) {
+          cleanup();
+          reject(new Error(payload.errorDescription || payload.error));
+        }
+      };
+      const cleanup = () => {
+        clearTimeout(timer);
+        window.removeEventListener('message', onMessage);
+        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+      };
+      window.addEventListener('message', onMessage);
+      iframe.src = authUrl;
+      document.body.appendChild(iframe);
+    });
+
+    const tokenRes = await fetch(`${WIX_CONFIG.apiBase}/oauth2/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        clientId: WIX_CONFIG.clientId,
+        grantType: 'authorization_code',
+        code,
+        codeVerifier
+      })
+    });
+    const tokenData = await tokenRes.json().catch(() => ({}));
+    if (!tokenRes.ok || !tokenData.access_token) {
+      throw new Error(tokenData?.error_description || 'Failed to obtain member access token.');
+    }
+    const expiresAt = Date.now() + ((tokenData.expires_in || 14400) * 1000);
+    sessionStorage.setItem('wix_member_token', tokenData.access_token);
+    sessionStorage.setItem('wix_member_exp', expiresAt.toString());
+    sessionStorage.setItem('wix_member_email', cleanEmail);
+    return { token: tokenData.access_token, email: cleanEmail };
+  }
+
+  async sendPasswordResetEmail(email) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const allowedAdmins = ['cms.scaleup@gmail.com', 'kamalak8898@gmail.com'];
+    if (!allowedAdmins.includes(cleanEmail)) {
+      throw new Error('Access denied: only authorized admin accounts can request a password reset.');
+    }
+    const origin = (typeof window !== 'undefined' && window.location && window.location.origin)
+      ? window.location.origin
+      : 'https://kanovalife.ca';
+    const res = await this.fetchApi('/_api/iam/recovery/v1/send-email', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: cleanEmail,
+        redirect: {
+          url: `${origin}/#/schedule-manager`,
+          clientId: WIX_CONFIG.clientId
+        }
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.message || data?.details?.applicationError?.description || 'Failed to send password reset email.');
+    }
+    return true;
+  }
+
+  async fetchMemberApi(endpoint, options = {}) {
+    const session = this.getMemberSession();
+    if (!session) throw new Error('Admin login required.');
+    const authHeader = session.token.startsWith('Bearer ') ? session.token : `Bearer ${session.token}`;
+    return fetch(`${WIX_CONFIG.apiBase}${endpoint}`, {
+      ...options,
+      headers: {
+        'Authorization': authHeader,
+        'Content-Type': 'application/json',
+        'wix-site-id': WIX_CONFIG.siteId,
+        ...(options.headers || {})
+      }
+    });
+  }
+
+  async getScheduledDates() {
+    try {
+      const res = await this.fetchApi('/wix-data/v2/items/query', {
+        method: 'POST',
+        body: JSON.stringify({
+          dataCollectionId: 'ScheduledDates',
+          query: { sort: [{ fieldName: 'dateKey', order: 'ASC' }], paging: { limit: 100 } }
+        })
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.dataItems || []).map(item => ({ id: item.id, ...item.data }));
+    } catch {
+      return [];
+    }
+  }
+
+  async getCourseSchedules(courseOrCollectionId) {
+    const colId = (typeof courseOrCollectionId === 'string' && courseOrCollectionId.startsWith('Course_'))
+      ? courseOrCollectionId
+      : this.getCourseCollectionId(courseOrCollectionId);
+    if (!colId) return [];
+    try {
+      const res = await this.fetchApi('/wix-data/v2/items/query', {
+        method: 'POST',
+        body: JSON.stringify({
+          dataCollectionId: colId,
+          query: { sort: [{ fieldName: 'dateKey', order: 'ASC' }], paging: { limit: 100 } }
+        })
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data.dataItems || []).map(item => ({ id: item.id, collectionId: colId, ...item.data }));
+    } catch {
+      return [];
+    }
+  }
+
+  async addCourseSchedule({ course, dateKey, displayDate, sessionTime, city, venue, maxParticipants }) {
+    const colId = this.getCourseCollectionId(course);
+    if (!colId) throw new Error('Selected course does not have a schedule collection.');
+    const existingAll = await this.getScheduledDates();
+    const conflict = existingAll.find(d => (d.dateKey || '').trim() === dateKey.trim());
+    if (conflict) {
+      throw new Error(`Date conflict: "${conflict.courseTitle}" at ${conflict.venue} (${conflict.city}) is already scheduled on ${conflict.displayDate || dateKey}. Only 1 course and 1 venue are allowed per day.`);
+    }
+
+    const lockPayload = {
+      dateKey,
+      displayDate,
+      sessionTime,
+      courseId: course._id || course.id,
+      courseCollectionId: colId,
+      courseTitle: course.title || course.name,
+      city,
+      venue,
+      maxParticipants: Number(maxParticipants) || 18,
+      isActive: true
+    };
+
+    const lockRes = await this.fetchMemberApi('/wix-data/v2/items', {
+      method: 'POST',
+      body: JSON.stringify({ dataCollectionId: 'ScheduledDates', dataItem: { data: lockPayload } })
+    });
+    const lockData = await lockRes.json().catch(() => ({}));
+    if (!lockRes.ok || !lockData?.dataItem?.id) {
+      throw new Error(lockData?.message || 'Unable to lock this date (it may already be scheduled for another course or venue).');
+    }
+
+    const courseItemRes = await this.fetchMemberApi('/wix-data/v2/items', {
+      method: 'POST',
+      body: JSON.stringify({
+        dataCollectionId: colId,
+        dataItem: {
+          data: {
+            dateKey,
+            displayDate,
+            sessionTime,
+            city,
+            venue,
+            maxParticipants: Number(maxParticipants) || 18,
+            isActive: true
+          }
+        }
+      })
+    });
+    const courseItemData = await courseItemRes.json().catch(() => ({}));
+    if (!courseItemRes.ok || !courseItemData?.dataItem?.id) {
+      await this.fetchMemberApi(`/wix-data/v2/items/${lockData.dataItem.id}?dataCollectionId=ScheduledDates`, { method: 'DELETE' }).catch(() => {});
+      throw new Error(courseItemData?.message || 'Failed to save schedule to the course collection.');
+    }
+
+    return {
+      lockId: lockData.dataItem.id,
+      courseItemId: courseItemData.dataItem.id,
+      collectionId: colId
+    };
+  }
+
+  async deleteCourseSchedule({ collectionId, courseItemId, dateKey }) {
+    if (collectionId && courseItemId) {
+      const delCourseRes = await this.fetchMemberApi(`/wix-data/v2/items/${courseItemId}?dataCollectionId=${encodeURIComponent(collectionId)}`, {
+        method: 'DELETE'
+      });
+      if (!delCourseRes.ok) {
+        throw new Error('Failed to delete item from course collection.');
+      }
+    }
+    if (dateKey) {
+      const allLocks = await this.getScheduledDates();
+      const matching = allLocks.filter(d => (d.dateKey || '').trim() === dateKey.trim());
+      for (const m of matching) {
+        await this.fetchMemberApi(`/wix-data/v2/items/${m.id}?dataCollectionId=ScheduledDates`, { method: 'DELETE' });
+      }
+    }
+    return true;
+  }
+
+  async updateLocationEmail(locationId, { address, emailSubject, emailBody }) {
+    const res = await this.fetchMemberApi(`/wix-data/v2/items/${locationId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        dataCollectionId: 'Locations',
+        patch: {
+          dataItemId: locationId,
+          fieldModifications: [
+            { fieldPath: 'address', action: 'SET_FIELD', setFieldOptions: { value: address } },
+            { fieldPath: 'emailSubject', action: 'SET_FIELD', setFieldOptions: { value: emailSubject } },
+            { fieldPath: 'emailBody', action: 'SET_FIELD', setFieldOptions: { value: emailBody } }
+          ]
+        }
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data?.message || 'Failed to update location email template.');
+    return data;
+  }
+
+  async updateBookingStatus(bookingId, fields) {
+    const fieldModifications = Object.entries(fields).map(([fieldPath, value]) => ({
+      fieldPath,
+      action: 'SET_FIELD',
+      setFieldOptions: { value }
+    }));
+    const res = await this.fetchApi(`/wix-data/v2/items/${bookingId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        dataCollectionId: 'Bookings',
+        patch: { dataItemId: bookingId, fieldModifications }
+      })
+    });
+    return res.ok;
+  }
+
+  interpolateLocationEmail(template, vars = {}) {
+    if (!template) return '';
+    return String(template)
+      .replace(/\{\{\s*studentName\s*\}\}/gi, vars.studentName || 'Student')
+      .replace(/\{\{\s*courseTitle\s*\}\}/gi, vars.courseTitle || '')
+      .replace(/\{\{\s*sessionDate\s*\}\}/gi, vars.sessionDate || '')
+      .replace(/\{\{\s*sessionTime\s*\}\}/gi, vars.sessionTime || '')
+      .replace(/\{\{\s*venue\s*\}\}/gi, vars.venue || '')
+      .replace(/\{\{\s*city\s*\}\}/gi, vars.city || '')
+      .replace(/\{\{\s*address\s*\}\}/gi, vars.address || '');
   }
 }
 

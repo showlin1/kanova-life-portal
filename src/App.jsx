@@ -7,6 +7,7 @@ import LocationsPage from './pages/LocationsPage';
 import BlogPage from './pages/BlogPage';
 import BlogDetailPage from './pages/BlogDetailPage';
 import AdminPage from './pages/AdminPage';
+import ScheduleManagerPage from './pages/ScheduleManagerPage';
 import './styles.css';
 
 function parseRoute() {
@@ -22,6 +23,7 @@ function parseRoute() {
   if (r.startsWith('blog-detail')) return 'blog-detail';
   if (r.startsWith('blog')) return 'blog';
   if (r.startsWith('admin')) return 'admin';
+  if (r.startsWith('schedule-manager')) return 'schedule-manager';
   return 'home';
 }
 
@@ -98,6 +100,8 @@ export default function App() {
         return <BlogDetailPage />;
       case 'admin':
         return <AdminPage />;
+      case 'schedule-manager':
+        return <ScheduleManagerPage />;
       case 'home':
       default:
         return <HomePage />;
